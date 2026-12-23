@@ -99,6 +99,13 @@ EXTRA_RECTS = [
 EXTRAS = list(zip(EXTRA_NAMES, EXTRA_RECTS))
 SOURCE_OVERRIDES = {'battle-station': ('battle-station.png', 168), 'maypole': ('maypole.png', 184)}
 
+# Source pixels to clear: the painted pole's knob, just above the corner of each
+# cloth, which would show as a dark speck beside the drawn pole.
+ERASE = {
+    'flag-red-cloth': [(699, 683, 703, 692)],
+    'flag-blue-cloth': [(533, 682, 537, 688), (533, 688, 534, 689)],
+}
+
 def pack(name, rectangles, width=2048, maximum=248):
     source = Image.open(ROOT / 'source' / f'{name}.png').convert('RGBA')
     atlas = Image.new('RGBA', (width, 2048))
@@ -111,6 +118,8 @@ def pack(name, rectangles, width=2048, maximum=248):
             tile = Image.open(ROOT / 'source' / filename).convert('RGBA')
         else:
             tile = source.crop(cut)
+            for left, top, right, bottom in ERASE.get(key, []):
+                tile.paste((0, 0, 0, 0), (left - cut[0], top - cut[1], right - cut[0], bottom - cut[1]))
         bounds = tile.getchannel('A').getbbox()
         if not bounds:
             raise ValueError(f'Empty sprite: {key}')
